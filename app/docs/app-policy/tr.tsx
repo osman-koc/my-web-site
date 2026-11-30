@@ -42,6 +42,9 @@ export default function AppPolicyPage_Turkish() {
                 <li>
                     "Math Puzzle / İşlem Bulmaca" oyunu Firebase kimlik doğrulama, App Check, Firestore ve Cloud Functions kullanır. Hesap kimliği, seçilen kullanıcı adı, avatar, ülke, dil, gönderilen bulmaca denemeleri, ilerleme, skorlar ve istek güvenliği kayıtları saklanır. Oyuncu e-posta ile hesap kurtarmayı seçerse Firebase bu e-posta adresini ve giriş bağlantılarını da işler. Sıralamada kullanıcı adları, hazır avatarlar ve skorlar görünür; seçilen ülke ve dahili hesap kimliği gösterilmez. Çevrim dışı oyun için ilerleme ve gönderilmeyi bekleyen skorlar cihazda da saklanır, hizmet kullanılabilir olduğunda eşitlenir. Oyuncular sıralama kaydını bildirebilir veya gizleyebilir ve hesaplarını uygulama içinden silebilir. Hesap silme, hesabı ve ilişkili sunucu kayıtları ile yerel profil ve ilerleme kayıtlarını kaldırır. Oyunun mevcut sürümünde reklam veya uygulamalar arası takip yoktur.
                 </li>
+                <li>
+                    "BabyAI" sanal bebek oyununda hesap yoktur; oyun ilerlemesi, takma ad, seçilen fotoğraflar ve üretilen görseller yalnızca cihazda saklanır. Fotoğraf eklemek isteğe bağlıdır. Ücretsiz seçenekte yüz cihazda kesilir. Oyuncu yapay zekâ karakterini satın alır ve açık rıza verirse fotoğrafın küçültülmüş bir kopyası karakter görselleri üretilmek üzere sunucumuz üzerinden OpenAI’a (ABD) gönderilir; sunucumuz fotoğraf veya görsel saklamaz, OpenAI API verilerini model eğitiminde kullanmaz ve en fazla 30 gün saklayabilir. Yüz verisi yalnızca göz, ağız ve aksesuar yerleşimi için kullanılır; kimlik tespiti yapılmaz, biyometrik şablon oluşturulmaz. Satın almalar Apple tarafından alınır; RevenueCat anonim müşteri kimliği, ürün, işlem numarası ve temel cihaz bilgilerini alır, sunucumuz anonim kimliği, işlem numarasını ve üretilen görsel sayısını saklar. İsteğe bağlı ödüllü reklamlar Google AdMob tarafından, çocuklara yönelik, G derecesinde ve kişiselleştirilmemiş olarak istenir; Google IP adresi, cihaz tanımlayıcıları ve reklam etkileşimi gibi teknik verileri işleyebilir. Uygulama, uygulamalar arası takip yapmaz. Çocuklar uygulamayı ebeveyn gözetiminde kullanmalıdır; bir çocuğun fotoğrafını yalnızca ebeveyni veya vasisi ekleyebilir ve satın almaları yetişkinler yapmalıdır. Cihazdaki tüm veriler Ayarlar’dan silinebilir; uygulamayı kaldırmak da siler.
+                </li>
             </ul>
 
             <p>
@@ -80,7 +83,7 @@ export default function AppPolicyPage_Turkish() {
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <CalendarIcon size={16} />
                     <b>Son Güncelleme Tarihi:</b>
-                    <span>26/09/2026</span>
+                    <span>30/11/2026</span>
                 </div>
             </div>
         </div>

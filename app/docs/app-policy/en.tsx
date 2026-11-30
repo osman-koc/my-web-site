@@ -42,6 +42,9 @@ export default function AppPolicyPage_English() {
                 <li>
                     The "Math Puzzle / İşlem Bulmaca" game uses Firebase authentication, App Check, Firestore, and Cloud Functions. It stores an account identifier, chosen username, avatar, country, language, submitted puzzle attempts, progress, scores, and request-safety records. If a player chooses email account recovery, Firebase also processes that email address and its sign-in links. The leaderboard shows usernames, built-in avatars, and scores; it does not display the selected country or internal account identifier. Gameplay progress and pending score submissions are also kept on the device for offline play and synchronized when service is available. Players can report or hide a leaderboard entry and delete their account in the app. Account deletion removes the account and its associated server and local profile and progress records. The current game has no advertising or cross-app tracking.
                 </li>
+                <li>
+                    The "BabyAI" virtual baby game has no accounts; game progress, the nickname, selected photos and generated images are stored only on the device. Photos are optional. A free option cuts the face out on the device. If the player buys the AI character and gives explicit consent, a reduced copy of the photo is sent through our server to OpenAI (United States) to generate character images; our server does not store photos or images, and OpenAI does not train on API data and may retain it for up to 30 days. Face data is only used to place eyes, mouth and accessories; no identification or biometric template is created. Purchases are processed by Apple; RevenueCat receives an anonymous customer identifier, product, transaction number and basic device information, and our server keeps the anonymous identifier, transaction number and number of generated images. Optional rewarded ads are provided by Google AdMob and requested as child-directed, G-rated and non-personalised; Google may process technical data such as IP address, device identifiers and ad interactions. The app does not track users across apps. Children should use the app under parental supervision and only parents or guardians may add a child's photo or make purchases. All on-device data can be deleted in Settings; uninstalling also removes it.
+                </li>
             </ul>
 
             <p>
@@ -83,7 +86,7 @@ export default function AppPolicyPage_English() {
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <CalendarIcon size={16} />
                     <b>Last Update Date:</b>
-                    <span>26/09/2026</span>
+                    <span>30/11/2026</span>
                 </div>
             </div>
 
