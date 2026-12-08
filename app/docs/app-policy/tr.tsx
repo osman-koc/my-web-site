@@ -45,6 +45,9 @@ export default function AppPolicyPage_Turkish() {
                 <li>
                     "BabyAI" sanal bebek oyununda hesap yoktur; oyun ilerlemesi, takma ad, seçilen fotoğraflar ve üretilen görseller yalnızca cihazda saklanır. Fotoğraf eklemek isteğe bağlıdır. Ücretsiz seçenekte yüz cihazda kesilir. Oyuncu yapay zekâ karakterini satın alır ve açık rıza verirse fotoğrafın küçültülmüş bir kopyası karakter görselleri üretilmek üzere sunucumuz üzerinden OpenAI’a (ABD) gönderilir; sunucumuz fotoğraf veya görsel saklamaz, OpenAI API verilerini model eğitiminde kullanmaz ve en fazla 30 gün saklayabilir. Yüz verisi yalnızca göz, ağız ve aksesuar yerleşimi için kullanılır; kimlik tespiti yapılmaz, biyometrik şablon oluşturulmaz. Satın almalar Apple tarafından alınır; RevenueCat anonim müşteri kimliği, ürün, işlem numarası ve temel cihaz bilgilerini alır, sunucumuz anonim kimliği, işlem numarasını ve üretilen görsel sayısını saklar. İsteğe bağlı ödüllü reklamlar Google AdMob tarafından, çocuklara yönelik, G derecesinde ve kişiselleştirilmemiş olarak istenir; Google IP adresi, cihaz tanımlayıcıları ve reklam etkileşimi gibi teknik verileri işleyebilir. Uygulama, uygulamalar arası takip yapmaz. Çocuklar uygulamayı ebeveyn gözetiminde kullanmalıdır; bir çocuğun fotoğrafını yalnızca ebeveyni veya vasisi ekleyebilir ve satın almaları yetişkinler yapmalıdır. Cihazdaki tüm veriler Ayarlar’dan silinebilir; uygulamayı kaldırmak da siler.
                 </li>
+                <li>
+                    "Varış Tahmini / RouteGuess" oyunu cihazda oynanır ve Google Firebase (Authentication, App Check, Cloud Firestore ve Cloud Functions; veriler Avrupa Birliği'nde saklanır) ile anonim bir misafir hesabı oluşturur; e-posta, şifre veya gerçek ad istenmez. Seçilen kullanıcı adı, avatar, ülke ve dil, Günlük tahminleri ve puanları ile isim bildirimleri veya oyuncu engellemeleri sunucuda saklanır. Kullanıcı adı, avatar, ülke ve Günlük puanları herkese açık sıralamada görünür. İstatistikler, seviye, seri ve son oynanan rotalar cihazda kalır. Reklam, analitik, çökme raporu veya takip yoktur; günlük hatırlatmalar yerel bildirimdir. Kullanım şartları: uygunsuz içeriğe ve kötü niyetli oyunculara sıfır tolerans uygulanır; hakaret, nefret, cinsellik, tehdit içeren veya başkasını taklit eden isimler, hile ve taciz yasaktır. Her oyuncu bir ismi bildirebilir veya bir oyuncuyu engelleyebilir; her bildirim ve engelleme 24 saat içinde ele alınır, kurala aykırı isim kaldırılır ve hesabı sıralamadan men edilir. Profil → Hesabı sil, hesabı ve sunucudaki verilerini kaldırır; uygulamayı açamıyorsanız kullanıcı adınızla e-posta göndererek silme talep edebilirsiniz. Apple'ın standart Lisanslı Uygulama Son Kullanıcı Lisans Sözleşmesi de geçerlidir. Harita verisi © OpenStreetMap katkıcıları.
+                </li>
             </ul>
 
             <p>
@@ -83,7 +86,7 @@ export default function AppPolicyPage_Turkish() {
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <CalendarIcon size={16} />
                     <b>Son Güncelleme Tarihi:</b>
-                    <span>30/11/2026</span>
+                    <span>07/12/2026</span>
                 </div>
             </div>
         </div>

@@ -45,6 +45,9 @@ export default function AppPolicyPage_English() {
                 <li>
                     The "BabyAI" virtual baby game has no accounts; game progress, the nickname, selected photos and generated images are stored only on the device. Photos are optional. A free option cuts the face out on the device. If the player buys the AI character and gives explicit consent, a reduced copy of the photo is sent through our server to OpenAI (United States) to generate character images; our server does not store photos or images, and OpenAI does not train on API data and may retain it for up to 30 days. Face data is only used to place eyes, mouth and accessories; no identification or biometric template is created. Purchases are processed by Apple; RevenueCat receives an anonymous customer identifier, product, transaction number and basic device information, and our server keeps the anonymous identifier, transaction number and number of generated images. Optional rewarded ads are provided by Google AdMob and requested as child-directed, G-rated and non-personalised; Google may process technical data such as IP address, device identifiers and ad interactions. The app does not track users across apps. Children should use the app under parental supervision and only parents or guardians may add a child's photo or make purchases. All on-device data can be deleted in Settings; uninstalling also removes it.
                 </li>
+                <li>
+                    The "RouteGuess / Varış Tahmini" game plays on the device and creates an anonymous guest account with Google Firebase (Authentication, App Check, Cloud Firestore and Cloud Functions, data stored in the European Union); no email, password or real name is requested. The chosen username, avatar, country and language, Daily Challenge guesses and points, and name reports or player blocks are stored on the server. Username, avatar, country and Daily points appear on public rankings. Stats, level, streak and recently played routes stay on the device. There is no advertising, analytics, crash reporting or tracking, and daily reminders are local notifications. Terms: there is zero tolerance for objectionable content or abusive players; offensive, hateful, sexual, threatening or impersonating names, cheating and harassment are not allowed. Any player can report a name or block a player; every report and block is acted on within 24 hours, and an offending name is removed and its account banned from the rankings. Profile → Delete account removes the account and its server data; if you cannot open the app, request deletion by e-mail with your username. The standard Apple Licensed Application End User License Agreement also applies. Map data © OpenStreetMap contributors.
+                </li>
             </ul>
 
             <p>
@@ -86,7 +89,7 @@ export default function AppPolicyPage_English() {
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <CalendarIcon size={16} />
                     <b>Last Update Date:</b>
-                    <span>30/11/2026</span>
+                    <span>07/12/2026</span>
                 </div>
             </div>
 
