@@ -5,6 +5,20 @@ import { Bookmark } from '@/types/bookmark';
 const RAINDROP_TOKEN = process.env.RAINDROP_ACCESS_TOKEN;
 const RAINDROP_API = 'https://api.raindrop.io/rest/v1';
 
+export class CollectionNotAllowedError extends Error {
+  constructor() {
+    super('Collection not found');
+    this.name = 'CollectionNotAllowedError';
+  }
+}
+
+export function parseCollectionId(raw: string | number): number | null {
+  const text = String(raw);
+  if (!/^[1-9][0-9]{0,15}$/.test(text)) return null;
+  const id = Number(text);
+  return Number.isSafeInteger(id) ? id : null;
+}
+
 export const getCollections = cache(async (): Promise<Collection[]> => {
   if (!RAINDROP_TOKEN) {
     throw new Error('Raindrop access token is not configured');
@@ -42,9 +56,15 @@ export const getBookmarksByCollection = cache(async (collectionId: number): Prom
     throw new Error('Raindrop access token is not configured');
   }
 
+  // Only collections that getCollections() exposes may be read (blocks 0, -1, -99 and private ids).
+  const validId = parseCollectionId(collectionId);
+  if (validId === null) throw new CollectionNotAllowedError();
+  const allowed = await getCollections();
+  if (!allowed.some((c) => c._id === validId)) throw new CollectionNotAllowedError();
+
   try {
     const res = await fetch(
-      `${RAINDROP_API}/raindrops/${collectionId}?perpage=50&sort=-created`,
+      `${RAINDROP_API}/raindrops/${validId}?perpage=50&sort=-created`,
       {
         headers: {
           Authorization: `Bearer ${RAINDROP_TOKEN}`,

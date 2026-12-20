@@ -8,19 +8,21 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        ],
+      },
+      {
         source: '/app-ads.txt',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
       },
     ];
   },
-  images: { 
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      }
-    ],
-  },
+  // No remotePatterns: remote images (bookmark covers, post thumbnails, avatar) are rendered
+  // with `unoptimized`, so the image optimizer cannot be used as an open proxy.
 };
 
 module.exports = nextConfig;

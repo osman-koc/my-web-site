@@ -30,6 +30,8 @@ export function FallbackImage({
         className
       )}
       fill={fill}
+      // Remote covers come from arbitrary hosts: never route them through the image optimizer.
+      unoptimized={/^https?:\/\//i.test(imageSrc) || props.unoptimized}
       {...props}
     />
   );

@@ -1,4 +1,4 @@
-import { getBookmarksByCollection } from '@/lib/raindrop';
+import { CollectionNotAllowedError, getBookmarksByCollection, parseCollectionId } from '@/lib/raindrop';
 import { NextResponse, NextRequest } from 'next/server';
 
 export async function GET(
@@ -7,13 +7,17 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const bookmarks = await getBookmarksByCollection(Number(id));
+    const collectionId = parseCollectionId(id);
+    if (collectionId === null) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    }
+    const bookmarks = await getBookmarksByCollection(collectionId);
     return NextResponse.json(bookmarks);
   } catch (error) {
+    if (error instanceof CollectionNotAllowedError) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    }
     console.error('API Error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to fetch bookmarks' }, 
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch bookmarks' }, { status: 500 });
   }
 }

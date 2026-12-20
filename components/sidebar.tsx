@@ -115,6 +115,7 @@ export function Sidebar() {
                     width={48}
                     height={48}
                     className="rounded-full"
+                    unoptimized
                     priority
                   />
                   <div>
