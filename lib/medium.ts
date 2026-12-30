@@ -1,8 +1,9 @@
 import Parser from 'rss-parser';
-import { MediumFeed } from '@/types/medium-feed';
-import { MediumPost } from '@/types/medium-post';
-import { Post } from '@/types/post';
-import { toMediumPost, type MediumRssItem } from './feed-mappers';
+import type { MediumFeed } from '@/types/medium-feed';
+import type { MediumPost } from '@/types/medium-post';
+import type { Post } from '@/types/post';
+// scripts/smoke.mjs imports this file directly, hence the extension.
+import { toMediumPost, type MediumRssItem } from './feed-mappers.ts';
 
 type MediumRss = {
   items: MediumRssItem[];

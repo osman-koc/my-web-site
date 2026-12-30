@@ -15,7 +15,7 @@ const READY_TIMEOUT_MS = 30_000;
 const REQUEST_TIMEOUT_MS = 30_000;
 const FALLBACK_IMAGE = '/images/no-image.jpg';
 const BUILD_INPUTS = [
-  'app', 'components', 'lib', 'data', 'next.config.js', 'package.json', 'package-lock.json',
+  'app', 'components', 'hooks', 'lib', 'data', 'types', 'next.config.js', 'package.json', 'package-lock.json',
   'tsconfig.json', 'postcss.config.js', 'tailwind.config.ts',
 ];
 
@@ -27,7 +27,10 @@ if (!existsSync(join(root, '.next', 'BUILD_ID'))) {
 function newerThan(path, time) {
   if (!existsSync(path)) return null;
   const stats = statSync(path);
-  if (!stats.isDirectory()) return stats.mtimeMs > time ? path : null;
+  // A directory's mtime changes when an entry is added, removed or renamed. That
+  // includes Finder creating a .DS_Store, an accepted false alarm.
+  if (stats.mtimeMs > time) return path;
+  if (!stats.isDirectory()) return null;
   for (const name of readdirSync(path)) {
     const found = name !== '.DS_Store' && newerThan(join(path, name), time);
     if (found) return found;
@@ -239,6 +242,51 @@ async function checkMappers() {
   });
 }
 
+// Runs lib/medium.ts in this process against a stubbed feed, not through the server,
+// so that nothing reaches the .next fetch cache.
+async function checkMediumFeed() {
+  const item = (title, link, extra = '') =>
+    `<item><title>${title}</title><link>${link}</link>` +
+    `<pubDate>Fri, 02 Jan 2026 03:04:05 GMT</pubDate>${extra}` +
+    '<content:encoded><![CDATA[<p>Body</p>]]></content:encoded></item>';
+  const xml =
+    '<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">' +
+    '<channel><title>stub</title>' +
+    item('Valid', 'https://example.com/valid', '<enclosure url="https://example.com/a.png" type="image/png"/>') +
+    item('Bad link', 'javascript:alert(1)') +
+    item('Bad image', 'https://example.com/image', '<enclosure url="data:image/png,x" type="image/png"/>') +
+    '</channel></rss>';
+  const post = (title, link, thumbnail) =>
+    ({ title, link, pubDate: '2026-01-02T03:04:05.000Z', contentSnippet: 'Body', thumbnail });
+  const expected = [
+    post('Valid', 'https://example.com/valid', 'https://example.com/a.png'),
+    post('Bad image', 'https://example.com/image', FALLBACK_IMAGE),
+  ];
+
+  const withStubbedFeed = async (fn) => {
+    const { fetch } = globalThis;
+    globalThis.fetch = async () => new Response(xml);
+    try {
+      await fn(await importTs('../lib/medium.ts'));
+    } finally {
+      globalThis.fetch = fetch;
+    }
+  };
+
+  await check('getAllMediumPosts filters the feed', () =>
+    withStubbedFeed(async ({ getAllMediumPosts }) => {
+      const source = { sourceName: 'Medium', sourceUrl: 'https://medium.com' };
+      const all = expected.map((p) => ({ ...p, ...source }));
+      expect(isDeepStrictEqual(await getAllMediumPosts(), all), 'unexpected posts');
+    }));
+  await check('getMediumPosts filters the feed before paging', () =>
+    withStubbedFeed(async ({ getMediumPosts }) => {
+      expect(isDeepStrictEqual(await getMediumPosts(), { posts: expected, total: 2 }), 'unexpected posts');
+      const second = await getMediumPosts(1, 2);
+      expect(isDeepStrictEqual(second, { posts: [expected[1]], total: 2 }), 'unexpected second page');
+    }));
+}
+
 async function checkClampPage() {
   await check('clampPage limits to the last page, and to 1 without posts', async () => {
     const { clampPage } = await importTs('../lib/clamp-page.ts');
@@ -413,6 +461,7 @@ async function checkBookmarks() {
 try {
   await checkSafeUrl();
   await checkMappers();
+  await checkMediumFeed();
   await checkClampPage();
   await startServer();
   await checkHome();
