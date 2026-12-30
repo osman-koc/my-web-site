@@ -1,21 +1,47 @@
 // Smoke test for the production build: run `npm run build`, then `npm run smoke`.
 // Never print the token or response bodies from the bookmark API.
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const EXPECTED_CSP = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'";
 const READY_TIMEOUT_MS = 30_000;
 const REQUEST_TIMEOUT_MS = 30_000;
+const FALLBACK_IMAGE = '/images/no-image.jpg';
+const BUILD_INPUTS = [
+  'app', 'components', 'lib', 'data', 'next.config.js', 'package.json', 'package-lock.json',
+  'tsconfig.json', 'postcss.config.js', 'tailwind.config.ts',
+];
 
 if (!existsSync(join(root, '.next', 'BUILD_ID'))) {
   console.error('No production build found (.next/BUILD_ID). Run `npm run build` first.');
   process.exit(1);
+}
+
+function newerThan(path, time) {
+  if (!existsSync(path)) return null;
+  const stats = statSync(path);
+  if (!stats.isDirectory()) return stats.mtimeMs > time ? path : null;
+  for (const name of readdirSync(path)) {
+    const found = name !== '.DS_Store' && newerThan(join(path, name), time);
+    if (found) return found;
+  }
+  return null;
+}
+
+const builtAt = statSync(join(root, '.next', 'BUILD_ID')).mtimeMs;
+for (const input of BUILD_INPUTS) {
+  const newer = newerThan(join(root, input), builtAt);
+  if (newer) {
+    console.error(`Stale build: ${newer.slice(root.length + 1)} is newer than .next/BUILD_ID. Run \`npm run build\` first.`);
+    process.exit(1);
+  }
 }
 
 // Copy the environment before loading .env files, so `next start` loads them itself.
@@ -132,6 +158,8 @@ async function checkSafeUrl() {
     const rejected = [
       'javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', 'ftp://example.com/',
       '//example.com/a', '/images/no-image.jpg', '', 'garbage', 'http://', undefined, null, 1,
+      'https:example.com', 'https:/x', 'https:\\\\example.com', ' https://example.com',
+      '\thttps://example.com', '\nhttps://example.com', 'https:\n//x', 'https:\t//x', 'ht\ttps://x',
     ];
     for (const value of rejected) {
       expect(safeHttpUrl(value) === null, `accepted ${JSON.stringify(value)}`);
@@ -139,8 +167,83 @@ async function checkSafeUrl() {
   });
   await check('safe-url returns valid http(s) URLs unchanged', async () => {
     const { safeHttpUrl } = await importTs('../lib/safe-url.ts');
-    for (const value of ['http://example.com', 'https://EXAMPLE.com:443/a b?q=ç&amp;x=1#f']) {
+    for (const value of ['http://example.com', 'HTTPS://example.com/', 'https://EXAMPLE.com:443/a b?q=ç&amp;x=1#f']) {
       expect(safeHttpUrl(value) === value, `changed or rejected ${value}`);
+    }
+  });
+}
+
+const BAD_URLS = [
+  'javascript:alert(1)', 'data:image/svg+xml,x', '//evil.example/a.png', 'https:evil.example',
+];
+
+async function checkMappers() {
+  const load = () => importTs('../lib/feed-mappers.ts');
+  const feedItem = {
+    title: 'A &amp; B',
+    link: 'https://example.com/p?a=1&amp;b=%20',
+    isoDate: '2026-01-02T03:04:05.000Z',
+    pubDate: 'ignored',
+    'content:encoded': `<p>${'word '.repeat(50)}</p><img src="https://example.com/in.png?x=1&amp;y=2">`,
+  };
+  const post = {
+    title: 'A & B',
+    link: feedItem.link,
+    pubDate: feedItem.isoDate,
+    contentSnippet: `${'word '.repeat(31)}wo...`,
+    thumbnail: 'https://example.com/in.png?x=1&amp;y=2',
+  };
+  const raw = {
+    _id: 1, title: 'T', link: 'HTTPS://example.com/a b', cover: 'http://example.com/c.png',
+    tags: ['x'], created: '2026-01-02', excerpt: 'E', extra: 'dropped',
+  };
+  const { extra, ...bookmark } = raw;
+
+  await check('toMediumPost maps a valid item', async () => {
+    const { toMediumPost } = await load();
+    expect(isDeepStrictEqual(toMediumPost(feedItem), post), 'unexpected result');
+    const enclosure = { url: 'https://example.com/e.png' };
+    expect(toMediumPost({ ...feedItem, enclosure }).thumbnail === enclosure.url, 'enclosure not used');
+  });
+  await check('toMediumPost drops items with a non-http(s) link', async () => {
+    const { toMediumPost } = await load();
+    for (const link of [...BAD_URLS, undefined]) {
+      expect(toMediumPost({ ...feedItem, link }) === null, `kept ${link}`);
+    }
+  });
+  await check('toMediumPost replaces a non-http(s) thumbnail', async () => {
+    const { toMediumPost } = await load();
+    for (const url of BAD_URLS) {
+      const fromEnclosure = toMediumPost({ ...feedItem, enclosure: { url } });
+      expect(fromEnclosure.thumbnail === FALLBACK_IMAGE, `kept enclosure ${url}`);
+      const fromContent = toMediumPost({ ...feedItem, 'content:encoded': `<img src="${url}">` });
+      expect(fromContent.thumbnail === FALLBACK_IMAGE, `kept image ${url}`);
+    }
+    expect(toMediumPost({ title: 't', link: post.link }).thumbnail === FALLBACK_IMAGE, 'no fallback');
+  });
+  await check('toBookmark maps a valid item', async () => {
+    const { toBookmark } = await load();
+    expect(isDeepStrictEqual(toBookmark(raw), bookmark), 'unexpected result');
+  });
+  await check('toBookmark drops items with a non-http(s) link', async () => {
+    const { toBookmark } = await load();
+    for (const link of [...BAD_URLS, undefined]) {
+      expect(toBookmark({ ...raw, link }) === null, `kept ${link}`);
+    }
+  });
+  await check('toBookmark replaces a non-http(s) cover', async () => {
+    const { toBookmark } = await load();
+    for (const cover of [...BAD_URLS, '', undefined]) {
+      expect(toBookmark({ ...raw, cover }).cover === FALLBACK_IMAGE, `kept ${cover}`);
+    }
+  });
+}
+
+async function checkClampPage() {
+  await check('clampPage limits to the last page, and to 1 without posts', async () => {
+    const { clampPage } = await importTs('../lib/clamp-page.ts');
+    for (const [page, total, expected] of [[1, 0, 1], [999999, 0, 1], [999999, 21, 3], [2, 21, 2], [3, 20, 2]]) {
+      expect(clampPage(page, total, 10) === expected, `clampPage(${page}, ${total}, 10)`);
     }
   });
 }
@@ -226,6 +329,23 @@ async function checkBlog() {
   }
 }
 
+async function checkLastPage() {
+  await check('/blog?page=999999 shows the last page', async () => {
+    const res = await get('/blog?page=999999');
+    const html = await res.text();
+    expect(res.status === 200, `status ${res.status}`);
+    expect(/class="group block space-y-4"/.test(html), 'no posts rendered');
+    // Pagination links: the highlighted one must be the highest page number.
+    const pages = [...html.matchAll(/<a class="([^"]*px-4 py-2[^"]*)" href="\/blog\?page=(\d+)"/g)];
+    if (!html.includes('aria-label="Previous page"')) return; // A single page has no pagination.
+    expect(pages.length > 1, 'pagination links not found');
+    const [classes, last] = [pages.at(-1)[1], Number(pages.at(-1)[2])];
+    expect(last === pages.length, 'unexpected pagination links');
+    expect(/(^| )bg-primary( |$)/.test(classes), 'last page is not highlighted');
+    expect((await postLinks('/blog?page=999999')) === (await postLinks(`/blog?page=${last}`)), 'other posts');
+  });
+}
+
 async function checkAppAds() {
   await check('/app-ads.txt is served with noindex', async () => {
     const res = await get('/app-ads.txt');
@@ -257,7 +377,7 @@ async function checkBookmarks() {
   for (const id of ['0', '-1', '-99', 'abc']) await checkNotFound(id);
 
   const listed = '/api/bookmarks/collections returns only allowlisted ids';
-  const items = 'an allowlisted collection returns only http(s) links';
+  const items = 'allowlisted collections return only http(s) links and covers';
   if (!hasToken) {
     for (const name of ['/api/bookmarks/items/1 returns 404', listed, items]) {
       skip(name, 'RAINDROP_ACCESS_TOKEN is not set');
@@ -275,22 +395,31 @@ async function checkBookmarks() {
     collections = data;
   });
   await check(items, async () => {
-    const [collection] = [...collections].sort((a, b) => b.count - a.count);
-    expect(collection, 'no collection to read');
-    const bookmarks = await getArray(`/api/bookmarks/items/${collection._id}`);
-    expect(collection.count === 0 || bookmarks.length > 0, 'no bookmarks returned');
+    expect(collections.length > 0, 'no collection to read');
     const { safeHttpUrl } = await importTs('../lib/safe-url.ts');
-    expect(bookmarks.every((b) => safeHttpUrl(b.link)), 'non-http(s) link returned');
+    const sorted = [...collections].sort((a, b) => b.count - a.count);
+    for (const [index, collection] of sorted.entries()) {
+      const bookmarks = await getArray(`/api/bookmarks/items/${collection._id}`);
+      expect(index > 0 || collection.count === 0 || bookmarks.length > 0, 'no bookmarks returned');
+      expect(bookmarks.every((b) => safeHttpUrl(b.link)), 'non-http(s) link returned');
+      expect(
+        bookmarks.every((b) => b.cover === FALLBACK_IMAGE || safeHttpUrl(b.cover)),
+        'non-http(s) cover returned',
+      );
+    }
   });
 }
 
 try {
   await checkSafeUrl();
+  await checkMappers();
+  await checkClampPage();
   await startServer();
   await checkHome();
   await checkOg();
   await checkImageOptimizer();
   await checkBlog();
+  await checkLastPage();
   await checkAppAds();
   await checkBookmarks();
 } catch (error) {

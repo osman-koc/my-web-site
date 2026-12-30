@@ -14,10 +14,10 @@ export default async function BlogPage({
 }) {
   const params = await searchParams;
   const requestedPage = typeof params.page === 'string' ? Number(params.page) : 1;
-  const currentPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const validPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const postsPerPage = 10;
 
-  const { posts, total } = await getBlogPosts(postsPerPage, currentPage);
+  const { posts, total, page: currentPage } = await getBlogPosts(postsPerPage, validPage);
 
   return (
     <div className="space-y-8">

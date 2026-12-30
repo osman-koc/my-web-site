@@ -7,11 +7,12 @@
 - `public/` serves static assets such as the Open Graph image; `types/` defines shared TypeScript contracts.
 
 ## Build, Test, and Development Commands
+- The project needs Node 22.18+ (`engines.node`).
 - `npm run dev` launches the Next.js dev server with hot reload.
 - `npm run build` produces the production bundle and catches type-level issues.
 - `npm run start` serves the built app locally for smoke-testing.
 - `npm run typecheck` runs `tsc --noEmit`.
-- `npm run smoke` starts the built app (run `npm run build` first) and checks headers, routes and URL filtering. It needs Node 22.18+. Bookmark checks need `RAINDROP_ACCESS_TOKEN`; without it they are reported as SKIPPED and the run fails unless `SMOKE_ALLOW_SKIP=1` is set.
+- `npm run smoke` starts the built app (run `npm run build` first) and checks headers, routes and URL filtering. It fails if the build is older than the sources. Bookmark checks need `RAINDROP_ACCESS_TOKEN`; without it they are reported as SKIPPED and the run fails unless `SMOKE_ALLOW_SKIP=1` is set.
 
 ## Coding Style & Naming Conventions
 - Use TypeScript with strict typing; prefer `PascalCase` for components and `camelCase` for helpers, matching existing files.

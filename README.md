@@ -33,7 +33,7 @@ My personal website built with Next.js and Tailwind CSS. Uses Medium as a headle
 git clone https://github.com/osman-koc/my-web-site.git
 ```
 
-2. Install dependencies:
+2. Install dependencies (needs Node.js 22.18+):
 ```bash
 npm install
 ```
@@ -61,7 +61,7 @@ npm run build
 npm run smoke
 ```
 
-`smoke` starts the production build and needs Node 22.18+. Without `RAINDROP_ACCESS_TOKEN` the bookmark checks are skipped and the run fails; set `SMOKE_ALLOW_SKIP=1` to accept the skips.
+`smoke` starts the production build and fails if that build is older than the sources. Without `RAINDROP_ACCESS_TOKEN` the bookmark checks are skipped and the run fails; set `SMOKE_ALLOW_SKIP=1` to accept the skips.
 
 ## Configuration
 
