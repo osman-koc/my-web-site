@@ -6,8 +6,6 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { Suspense } from 'react';
 import { LoadingProvider } from '@/components/loading-provider';
 import { OkAsciiArt } from '@/components/ok-ascii-art';
-import { Analytics } from "@vercel/analytics/react"
-import { SpeedInsights } from '@vercel/speed-insights/next';
 import PlayAIEmbed from '@/components/playai-embed';
 import { GetMetada } from '@/lib/page-metadata';
 
@@ -63,8 +61,6 @@ export default function RootLayout({
             </div>
           </div>
         </ThemeProvider>
-        <Analytics />
-        <SpeedInsights />
         {/* <PlayAIEmbed /> */}
       </body>
     </html>

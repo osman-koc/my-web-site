@@ -1,6 +1,8 @@
 import { cache } from 'react';
 import { Collection } from '@/types/collection';
 import { Bookmark } from '@/types/bookmark';
+import { PUBLISHED_COLLECTION_IDS } from './raindrop-collections';
+import { safeHttpUrl } from './safe-url';
 
 const RAINDROP_TOKEN = process.env.RAINDROP_ACCESS_TOKEN;
 const RAINDROP_API = 'https://api.raindrop.io/rest/v1';
@@ -38,7 +40,7 @@ export const getCollections = cache(async (): Promise<Collection[]> => {
 
     const data = await res.json();
     return data.items
-      .filter((collection: any) => !collection.hidden)
+      .filter((collection: any) => PUBLISHED_COLLECTION_IDS.includes(collection._id))
       .map((collection: any) => ({
         _id: collection._id,
         title: collection.title,
@@ -78,15 +80,17 @@ export const getBookmarksByCollection = cache(async (collectionId: number): Prom
     }
 
     const data = await res.json();
-    return data.items.map((item: any) => ({
-      _id: item._id,
-      title: item.title,
-      excerpt: item.excerpt || '',
-      link: item.link,
-      cover: item.cover || '/images/no-image.jpg',
-      tags: item.tags || [],
-      created: item.created,
-    }));
+    return data.items
+      .filter((item: any) => safeHttpUrl(item.link))
+      .map((item: any) => ({
+        _id: item._id,
+        title: item.title,
+        excerpt: item.excerpt || '',
+        link: item.link,
+        cover: safeHttpUrl(item.cover) ?? '/images/no-image.jpg',
+        tags: item.tags || [],
+        created: item.created,
+      }));
   } catch (error) {
     console.error('Error fetching bookmarks:', error);
     throw error;

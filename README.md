@@ -6,7 +6,7 @@ My personal website built with Next.js and Tailwind CSS. Uses Medium as a headle
 
 ## Features
 
-- ⚡️ Built with Next.js 14 and TypeScript
+- ⚡️ Built with Next.js 16 and TypeScript
 - 💨 Tailwind CSS for styling
 - 🎨 Shadcn UI components
 - 🌙 Dark mode support
@@ -53,6 +53,16 @@ PLAYAI_API_KEY=your_key
 npm run dev
 ```
 
+## Checks
+
+```bash
+npm run typecheck
+npm run build
+npm run smoke
+```
+
+`smoke` starts the production build and needs Node 22.18+. Without `RAINDROP_ACCESS_TOKEN` the bookmark checks are skipped and the run fails; set `SMOKE_ALLOW_SKIP=1` to accept the skips.
+
 ## Configuration
 
 To customize this website for your own use, you'll need to modify the following:
@@ -74,6 +84,8 @@ To customize this website for your own use, you'll need to modify the following:
    - Go to [Integrations](https://app.raindrop.io/settings/integrations)
    - Create a new app and generate a permanent token
    - Add the token to `.env.local`
+
+4. Publish bookmark collections: only the collection ids listed in `lib/raindrop-collections.ts` are shown on the site. A new collection stays unpublished until you add its id (the number in its Raindrop URL) there.
 
 ## Development
 

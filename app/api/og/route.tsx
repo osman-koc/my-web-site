@@ -13,14 +13,12 @@ export async function GET(req: NextRequest) {
     const { searchParams } = req.nextUrl
     const rawPage = searchParams.get('page');
     const page = rawPage && Object.hasOwn(PageMetadataList, rawPage) ? rawPage : null;
-    const title = searchParams.get('title')?.slice(0, 100) || null;
-    const url = searchParams.get('url')?.slice(0, 60) || null;
 
     const width = 1200;
     const height = 630;
 
-    const pageTitle = title ?? page ?? '< hop />';
-    const pageUrl = url ?? 'osmankoc.dev';
+    const pageTitle = page ?? '< hop />';
+    const pageUrl = 'osmankoc.dev';
     const pageDesc = page ? PageMetadataList[page].description : '';
 
     return new ImageResponse(

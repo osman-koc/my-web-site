@@ -10,7 +10,8 @@
 - `npm run dev` launches the Next.js dev server with hot reload.
 - `npm run build` produces the production bundle and catches type-level issues.
 - `npm run start` serves the built app locally for smoke-testing.
-- `npm run lint` runs the Next.js ESLint config; use it before pushing to auto-fix with `--fix` when possible.
+- `npm run typecheck` runs `tsc --noEmit`.
+- `npm run smoke` starts the built app (run `npm run build` first) and checks headers, routes and URL filtering. It needs Node 22.18+. Bookmark checks need `RAINDROP_ACCESS_TOKEN`; without it they are reported as SKIPPED and the run fails unless `SMOKE_ALLOW_SKIP=1` is set.
 
 ## Coding Style & Naming Conventions
 - Use TypeScript with strict typing; prefer `PascalCase` for components and `camelCase` for helpers, matching existing files.
@@ -18,7 +19,7 @@
 - Tailwind utility-first styling is the norm—group related utilities and keep custom CSS in `tailwind.config.ts` when needed.
 
 ## Testing Guidelines
-- Automated tests are not yet in place; at minimum run `npm run lint` and `npm run build` before submitting.
+- Run `npm run typecheck`, `npm run build` and `npm run smoke` before submitting. Smoke checks live in `scripts/smoke.mjs`; there is no unit test framework.
 - When adding tests, colocate them beside the feature (e.g. `component.test.tsx`) and use React Testing Library patterns for user-facing behavior.
 - UI changes should include manual verification notes or screenshots in the PR description.
 

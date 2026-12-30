@@ -10,10 +10,11 @@ export const metadata = GetMetada('blog');
 export default async function BlogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 }) {
   const params = await searchParams;
-  const currentPage = Number(params.page) || 1;
+  const requestedPage = typeof params.page === 'string' ? Number(params.page) : 1;
+  const currentPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const postsPerPage = 10;
 
   const { posts, total } = await getBlogPosts(postsPerPage, currentPage);

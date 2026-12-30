@@ -3,6 +3,7 @@ import { MediumFeed } from '@/types/medium-feed';
 import sanitizeHtml from 'sanitize-html';
 import he from 'he';
 import { Post } from '@/types/post';
+import { safeHttpUrl } from './safe-url';
 
 type MediumRssItem = {
   title: string;
@@ -50,7 +51,7 @@ export async function getMediumPosts(limit = 10, page = 1): Promise<MediumFeed> 
       return { posts: [], total: 0 };
     }
 
-    const allPosts = items.map((item) => {
+    const allPosts = items.filter((item) => safeHttpUrl(item.link)).map((item) => {
       const decodedTitle = he.decode(item.title);
       const content = item['content:encoded'] ?? item.content ?? '';
       const plainText = sanitizeHtml(content, { allowedAttributes: {}, allowedTags: [] })
@@ -65,7 +66,7 @@ export async function getMediumPosts(limit = 10, page = 1): Promise<MediumFeed> 
         link: item.link,
         pubDate: item.isoDate ?? item.pubDate ?? '',
         contentSnippet: snippet,
-        thumbnail: item.enclosure?.url || extractImageFromContent(content),
+        thumbnail: safeHttpUrl(item.enclosure?.url || extractImageFromContent(content)) ?? '/images/no-image.jpg',
       };
     });
 
@@ -110,7 +111,7 @@ export async function getAllMediumPosts(): Promise<Post[]> {
       return [];
     }
 
-    return items.map((item) => {
+    return items.filter((item) => safeHttpUrl(item.link)).map((item) => {
       const decodedTitle = he.decode(item.title);
       const content = item['content:encoded'] ?? item.content ?? '';
       const plainText = sanitizeHtml(content, { allowedAttributes: {}, allowedTags: [] })
@@ -125,7 +126,7 @@ export async function getAllMediumPosts(): Promise<Post[]> {
         link: item.link,
         pubDate: item.isoDate ?? item.pubDate ?? '',
         contentSnippet: snippet,
-        thumbnail: item.enclosure?.url || extractImageFromContent(content),
+        thumbnail: safeHttpUrl(item.enclosure?.url || extractImageFromContent(content)) ?? '/images/no-image.jpg',
         sourceName: 'Medium',
         sourceUrl: 'https://medium.com',
       };
